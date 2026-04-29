@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playbook CS G30 - Interativo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000; 
+            color: #d4d4d8; 
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .hide {
+            display: none !important;
+        }
+        .funnel-step:hover {
+            transform: scale(1.02);
+            transition: transform 0.2s ease-in-out;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #f97316; /* orange-500 */
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 100;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-black text-zinc-300 min-h-screen flex flex-col">
+
+    <!-- Cabeçalho Fixo (Header) -->
+    <header class="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800 px-6 py-4 flex justify-between items-center shadow-lg shadow-black/50">
+        <div class="flex items-center gap-4">
+            <img src="https://raw.githubusercontent.com/G30IA/g30-summit-dashboard/44186b90d876cbf1a86191c78bf3ff02c34299cd/G30logonova" alt="Logo G30" class="h-10 w-auto object-contain bg-white rounded p-1" onerror="this.outerHTML='<span class=\'text-2xl\'>🚀</span>'">
+            <div>
+                <h1 class="text-xl font-bold text-white leading-tight">Playbook G30</h1>
+                <p class="text-xs text-zinc-500 uppercase tracking-wider">Operação CS</p>
+            </div>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 text-sm text-zinc-400 bg-zinc-900 border border-zinc-800 px-4 py-2 rounded-full">
+            <span>📞</span> Suporte G30: <strong class="text-white">55 19 3167-1538</strong>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal em formato Landing Page (Scroll) -->
+    <main class="w-full flex-1">
+        
+        <!-- SEÇÃO 1: VISÃO GERAL -->
+        <section id="visao-geral" class="py-12 md:py-16 px-6 max-w-6xl mx-auto">
+            <div class="mb-10">
+                <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Visão Geral da Operação CS</h2>
+                <p class="text-zinc-400 text-lg max-w-3xl">Bem-vindo ao centro de comando do Navegador G30. Este playbook consolida a metodologia, os pilares de atendimento e a esteira de sucesso do cliente para garantir lucro e previsibilidade.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                <div class="bg-zinc-900 rounded-xl border border-zinc-800 p-6 flex flex-col items-center text-center hover:border-orange-500/30 transition-colors">
+                    <span class="text-4xl mb-3">⏱️</span>
+                    <h3 class="text-xl font-bold text-white">SLA Contato Inicial</h3>
+                    <p class="text-zinc-400 mt-2">Até <strong class="text-orange-500 text-lg">2h úteis</strong> após receber o card.</p>
+                </div>
+                <div class="bg-zinc-900 rounded-xl border border-zinc-800 p-6 flex flex-col items-center text-center hover:border-orange-500/30 transition-colors">
+                    <span class="text-4xl mb-3">📅</span>
+                    <h3 class="text-xl font-bold text-white">SLA Agendamento</h3>
+                    <p class="text-zinc-400 mt-2">Até <strong class="text-orange-500 text-lg">6h úteis</strong> para agendar o Kick-off.</p>
+                </div>
+                <div class="bg-zinc-900 rounded-xl border border-zinc-800 p-6 flex flex-col items-center text-center hover:border-orange-500/30 transition-colors">
+                    <span class="text-4xl mb-3">🎯</span>
+                    <h3 class="text-xl font-bold text-white">Meta Diária</h3>
+                    <p class="text-zinc-400 mt-2">Média de <strong class="text-orange-500 text-lg">35 atividades</strong> no CRM.</p>
+                </div>
+            </div>
+
+            <div class="bg-zinc-900 rounded-xl border border-zinc-800 p-8">
+                <h3 class="text-xl font-bold text-white mb-6 text-center">Os 4 Pilares de Triagem G30</h3>
+                <div class="chart-container">
+                    <canvas id="pilaresChart"></canvas>
+                </div>
+                <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-center text-sm">
+                    <div class="p-3 bg-zinc-800 text-zinc-300 rounded-lg border border-zinc-700"><strong class="text-orange-500 block mb-1">Marketing</strong> Tráfego/Aquisição</div>
+                    <div class="p-3 bg-zinc-800 text-zinc-300 rounded-lg border border-zinc-700"><strong class="text-orange-500 block mb-1">Comercial</strong> Script/Conversão</div>
+                    <div class="p-3 bg-zinc-800 text-zinc-300 rounded-lg border border-zinc-700"><strong class="text-orange-500 block mb-1">Operacional</strong> Processos/Logística</div>
+                    <div class="p-3 bg-zinc-800 text-zinc-300 rounded-lg border border-zinc-700"><strong class="text-orange-500 block mb-1">Adm/Fin</strong> Analítico/Gestão</div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-zinc-800/60 max-w-5xl mx-auto">
+
+        <!-- SEÇÃO 2: HANDOFF & TRIAGEM -->
+        <section id="handoff" class="py-12 md:py-16 px-6 max-w-6xl mx-auto">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-white mb-2">Fase 1 & 2: Handoff e Triagem</h2>
+                <p class="text-zinc-400 text-lg">O processo de recebimento do card do CRM e a lógica de distribuição. Entenda o SPICED.</p>
+            </div>
+
+            <div class="bg-red-950/30 border-l-4 border-red-500 p-5 rounded-r-lg mb-10 shadow-sm">
+                <h4 class="text-red-400 font-bold flex items-center gap-2 text-lg"><span>⚠️</span> A Regra de Ouro</h4>
+                <p class="text-red-300 mt-2">"O Card de CS só é considerado válido se contiver os dados do SPICED preenchidos pelo vendedor. Se estiver vazio, devolva para Vendas."</p>
+                <p class="text-red-300 font-mono mt-3 text-sm bg-red-900/50 inline-block px-3 py-1.5 rounded">Padrão: Nome e sobrenome do cliente | Nome da loja</p>
+            </div>
+
+            <h3 class="text-2xl font-bold text-white mb-6">Metodologia SPICED no CRM</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
+                <div onclick="toggleSpiced('s')" class="cursor-pointer bg-zinc-900 border border-zinc-800 rounded-xl p-5 hover:border-orange-500/50 transition-colors">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-lg font-bold text-white"><span class="text-orange-500 text-2xl mr-2">S</span> Situation</h4>
+                        <span id="icon-s" class="text-zinc-500">➕</span>
+                    </div>
+                    <div id="content-s" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed">
+                        Dados técnicos preenchidos: Tamanho da empresa, ferramentas que usam, stack tecnológico. Define a complexidade da conta (Tier).
+                    </div>
+                </div>
+                
+                <div onclick="toggleSpiced('p')" class="cursor-pointer bg-zinc-900 border border-zinc-800 rounded-xl p-5 hover:border-orange-500/50 transition-colors">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-lg font-bold text-white"><span class="text-orange-500 text-2xl mr-2">P</span> Pain</h4>
+                        <span id="icon-p" class="text-zinc-500">➕</span>
+                    </div>
+                    <div id="content-p" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed">
+                        Qual dor específica fez eles assinarem o contrato hoje? Evita que o CS pergunte tudo de novo e irrita o cliente. Define a especialidade de CS necessária.
+                    </div>
+                </div>
+
+                <div onclick="toggleSpiced('i')" class="cursor-pointer bg-zinc-900 border border-zinc-800 rounded-xl p-5 hover:border-orange-500/50 transition-colors">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-lg font-bold text-white"><span class="text-orange-500 text-2xl mr-2">I</span> Impact</h4>
+                        <span id="icon-i" class="text-zinc-500">➕</span>
+                    </div>
+                    <div id="content-i" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed">
+                        O que foi prometido? (Ex: "O vendedor prometeu que em 3 meses reduzem custo em 10%"). O CS precisa saber para não ser cobrado injustamente.
+                    </div>
+                </div>
+
+                <div onclick="toggleSpiced('c')" class="cursor-pointer bg-zinc-900 border border-zinc-800 rounded-xl p-5 hover:border-orange-500/50 transition-colors">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-lg font-bold text-white"><span class="text-orange-500 text-2xl mr-2">CE</span> Critical Event</h4>
+                        <span id="icon-c" class="text-zinc-500">➕</span>
+                    </div>
+                    <div id="content-c" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed">
+                        Evento Crítico ou Prazo importante estipulado para a loja atingir um objetivo específico.
+                    </div>
+                </div>
+
+                <div onclick="toggleSpiced('d')" class="cursor-pointer bg-zinc-900 border border-zinc-800 rounded-xl p-5 hover:border-orange-500/50 transition-colors md:col-span-2">
+                    <div class="flex justify-between items-center">
+                        <h4 class="text-lg font-bold text-white"><span class="text-orange-500 text-2xl mr-2">D</span> Decision</h4>
+                        <span id="icon-d" class="text-zinc-500">➕</span>
+                    </div>
+                    <div id="content-d" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed">
+                        Quem é o "Campeão" (quem comprou) e quem será o "Usuário" (quem o CS vai treinar). Validar se os contatos dessas pessoas estão no card.
+                    </div>
+                </div>
+            </div>
+            
+            <h3 class="text-2xl font-bold text-white mb-6">Fluxo de Triagem</h3>
+            <div class="bg-zinc-900 rounded-xl border border-zinc-800 overflow-hidden flex flex-col md:flex-row text-center shadow-sm">
+                <div class="flex-1 p-5 border-b md:border-b-0 md:border-r border-zinc-800">
+                    <span class="text-3xl block mb-3">1️⃣</span>
+                    <strong class="text-white block mb-1">Gatilho</strong>
+                    <span class="text-sm text-zinc-400">Contrato assinado move para funil CS</span>
+                </div>
+                <div class="flex-1 p-5 border-b md:border-b-0 md:border-r border-zinc-800">
+                    <span class="text-3xl block mb-3">2️⃣</span>
+                    <strong class="text-white block mb-1">Validação</strong>
+                    <span class="text-sm text-zinc-400">Gerente checa Pain e Situation</span>
+                </div>
+                <div class="flex-1 p-5 border-b md:border-b-0 md:border-r border-zinc-800">
+                    <span class="text-3xl block mb-3">3️⃣</span>
+                    <strong class="text-white block mb-1">Regra</strong>
+                    <span class="text-sm text-zinc-400">Se vazio, volta para Vendas</span>
+                </div>
+                <div class="flex-1 p-5 bg-orange-500/10">
+                    <span class="text-3xl block mb-3">4️⃣</span>
+                    <strong class="text-orange-500 block mb-1">Atribuição</strong>
+                    <span class="text-sm text-orange-400/80">Muda proprietário para CS ideal</span>
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-zinc-800/60 max-w-5xl mx-auto">
+
+        <!-- SEÇÃO 3: KICK-OFF -->
+        <section id="kickoff" class="py-12 md:py-16 px-6 max-w-6xl mx-auto">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-white mb-2">Kick-off & Arquitetura de Receita</h2>
+                <p class="text-zinc-400 text-lg">Guia definitivo para conduzir a reunião de alinhamento inicial. Transforme as boas-vindas em um diagnóstico estratégico.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+                <div class="lg:col-span-2 bg-zinc-900 rounded-xl border border-zinc-800 p-6 md:p-8">
+                    <h3 class="text-xl font-bold text-white mb-6">Mapeamento da Arquitetura (Clique no Funil)</h3>
+                    
+                    <div class="flex flex-col gap-2 mb-8 cursor-pointer">
+                        <div onclick="updateFunnel('topo')" class="funnel-step bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-orange-400 hover:border-orange-500 p-4 rounded-lg w-full text-center font-bold border border-zinc-700 transition-colors">
+                            TOPO: Geração
+                        </div>
+                        <div onclick="updateFunnel('meio-dist')" class="funnel-step bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-orange-400 hover:border-orange-500 p-4 rounded-lg w-11/12 mx-auto text-center font-bold border border-zinc-700 transition-colors">
+                            MEIO: Distribuição
+                        </div>
+                        <div onclick="updateFunnel('meio-cad')" class="funnel-step bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-orange-400 hover:border-orange-500 p-4 rounded-lg w-5/6 mx-auto text-center font-bold border border-zinc-700 transition-colors">
+                            MEIO: Cadência
+                        </div>
+                        <div onclick="updateFunnel('fundo')" class="funnel-step bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-orange-400 hover:border-orange-500 p-4 rounded-lg w-4/6 mx-auto text-center font-bold border border-zinc-700 transition-colors">
+                            FUNDO: Conversão
+                        </div>
+                        <div onclick="updateFunnel('estoque')" class="funnel-step bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-orange-400 hover:border-orange-500 p-4 rounded-lg w-3/6 mx-auto text-center font-bold border border-zinc-700 transition-colors">
+                            BASE: Estoque (Giro)
+                        </div>
+                    </div>
+
+                    <div id="funnel-detail" class="bg-black p-6 rounded-lg border border-zinc-800 min-h-[160px] flex flex-col justify-center">
+                        <p class="text-zinc-500 text-center italic">Selecione uma etapa do funil acima para visualizar os gargalos e perguntas direcionais.</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-6">
+                    <div class="bg-orange-500/10 border border-orange-500/20 rounded-xl p-6">
+                        <h4 class="text-orange-400 font-bold mb-3 text-lg">💡 A Técnica dos 5 Porquês</h4>
+                        <p class="text-sm text-zinc-400 mb-4">Durante o Kick-off, aprofunde respostas genéricas para encontrar a causa raiz.</p>
+                        <div class="text-sm text-zinc-300 space-y-3 bg-black/50 p-4 rounded border border-zinc-800/50">
+                            <p><strong class="text-orange-500 block mb-1">Cliente:</strong> "Preciso de um curso de edição."</p>
+                            <p><strong class="text-orange-500 block mb-1">Por que?</strong> "Porque não sei o que postar."</p>
+                            <p><strong class="text-orange-500 block mb-1">Por que?</strong> "Porque não tenho rotina."</p>
+                            <p class="pt-2 border-t border-zinc-700"><strong class="text-emerald-400 block mb-1">Solução Real:</strong> Implementar protocolo de rotina G30, não um curso.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-zinc-900 rounded-xl border border-zinc-800 p-6 flex-1">
+                        <h4 class="text-white font-bold mb-5 text-lg">Apresentação da Plataforma</h4>
+                        <ul class="space-y-5 text-sm text-zinc-400">
+                            <li class="flex gap-4">
+                                <span class="text-2xl">👔</span>
+                                <div><strong class="text-white block mb-1">Visão Piloto (Dono)</strong> Dashboard Gestão, controle de metas sem microgerenciamento.</div>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="text-2xl">👥</span>
+                                <div><strong class="text-white block mb-1">Visão Tripulante (Equipe)</strong> Trilhas de tarefas diárias e acesso à Comunidade G30.</div>
+                            </li>
+                            <li class="flex gap-4">
+                                <span class="text-2xl">🤖</span>
+                                <div><strong class="text-white block mb-1">Gideão (IA)</strong> Inteligência central, consultor 24/7 para contorno rápido de objeções.</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="text-2xl font-bold text-white mb-6">Plano de Ação Imediato (Quick Wins)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-xl border-t-4 border-t-orange-500 hover:-translate-y-1 transition-transform">
+                    <strong class="block text-white mb-3 text-lg">Comercial: Operação Resgate</strong>
+                    <p class="text-sm text-zinc-400 mb-4">Puxar leads parados das últimas 3 semanas usando o Gideão e o método MAPA.</p>
+                    <span class="inline-block bg-orange-500/10 text-orange-400 border border-orange-500/20 text-xs px-3 py-1.5 rounded font-bold uppercase tracking-wide">Sucesso = + Visitas</span>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-xl border-t-4 border-t-orange-500 hover:-translate-y-1 transition-transform">
+                    <strong class="block text-white mb-3 text-lg">Marketing: Desafio Estoque</strong>
+                    <p class="text-sm text-zinc-400 mb-4">Gravar um vídeo de carro micado (Estrutura: Gancho + Apresentação + CTA).</p>
+                    <span class="inline-block bg-orange-500/10 text-orange-400 border border-orange-500/20 text-xs px-3 py-1.5 rounded font-bold uppercase tracking-wide">Sucesso = + Posts</span>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 p-6 rounded-xl border-t-4 border-t-orange-500 hover:-translate-y-1 transition-transform">
+                    <strong class="block text-white mb-3 text-lg">Operacional: Regras Claras</strong>
+                    <p class="text-sm text-zinc-400 mb-4">Estabelecer SLA de resposta para novos leads e Uso da Calculadora de Lucro G30.</p>
+                    <span class="inline-block bg-orange-500/10 text-orange-400 border border-orange-500/20 text-xs px-3 py-1.5 rounded font-bold uppercase tracking-wide">Sucesso = + Ferramentas</span>
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-zinc-800/60 max-w-5xl mx-auto">
+
+        <!-- SEÇÃO 4: JORNADA DE SUCESSO -->
+        <section id="jornada" class="py-12 md:py-16 px-6 max-w-6xl mx-auto">
+            <div class="mb-12">
+                <h2 class="text-3xl font-bold text-white mb-2">A Esteira G30: Jornada de Sucesso</h2>
+                <p class="text-zinc-400 text-lg">Da assinatura à expansão. Acompanhe as fases cronológicas e as ações recorrentes para garantir lucro e retenção a longo prazo.</p>
+            </div>
+
+            <div class="relative border-l-2 border-orange-500 ml-4 md:ml-10 space-y-12 pb-8">
+                
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[11px] top-2 h-5 w-5 rounded-full bg-orange-500 border-4 border-black"></div>
+                    <div class="bg-zinc-900 p-6 md:p-8 rounded-xl border border-zinc-800 shadow-sm">
+                        <span class="text-xs font-bold text-orange-500 uppercase tracking-wider mb-2 block">Dias 1 a 15</span>
+                        <h3 class="text-2xl font-bold text-white mb-3">1. Fase de Tração Inicial</h3>
+                        <p class="text-zinc-400 mb-5">Velocidade e Alinhamento. O objetivo principal é reduzir a ansiedade pós-compra e gerar a primeira vitória.</p>
+                        <ul class="text-sm text-zinc-300 space-y-2 list-disc ml-5 marker:text-orange-500">
+                            <li>Distribuição Ágil (≤ 2h)</li>
+                            <li>Primeiro Contato Humano (≤ 6h)</li>
+                            <li>Realização do Kick-Off e Alinhamento</li>
+                            <li>Execução do Primeiro Impacto (Quick Win)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[11px] top-2 h-5 w-5 rounded-full bg-zinc-600 border-4 border-black"></div>
+                    <div class="bg-zinc-900 p-6 md:p-8 rounded-xl border border-zinc-800 shadow-sm">
+                        <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2 block">Recorrência: A Cada 30 Dias</span>
+                        <h3 class="text-2xl font-bold text-white mb-3">2. O Plano Mensal (Coração da Retenção)</h3>
+                        <p class="text-zinc-400 mb-6">Ações obrigatórias mensais lideradas pelo CS para garantir que o cliente perceba valor contínuo da assessoria.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-black p-5 rounded-lg border border-zinc-800">
+                                <strong class="text-orange-500 text-lg block mb-2">Ação 1: Foco em Eficiência</strong>
+                                <p class="text-sm text-zinc-400 leading-relaxed">Melhorar apenas 1 rotina/gargalo por mês (ex: tempo de resposta WhatsApp). O foco são melhorias marginais contínuas.</p>
+                            </div>
+                            <div class="bg-black p-5 rounded-lg border border-zinc-800">
+                                <strong class="text-orange-500 text-lg block mb-2">Ação 2: Foco em Caixa</strong>
+                                <p class="text-sm text-zinc-400 leading-relaxed">Desenhar um pico de vendas (ex: Reativação de base, Black Week) para gerar injeção imediata de caixa e provar ROI no mês.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[11px] top-2 h-5 w-5 rounded-full bg-zinc-600 border-4 border-black"></div>
+                    <div class="bg-zinc-900 p-6 md:p-8 rounded-xl border border-zinc-800 shadow-sm">
+                        <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2 block">Recorrência: A Cada 90 Dias</span>
+                        <h3 class="text-2xl font-bold text-white mb-3">3. A Cadência Trimestral</h3>
+                        <p class="text-zinc-400 mb-5">Imersão estratégica de recalibragem de rota da loja.</p>
+                        <ul class="text-sm text-zinc-300 space-y-3 list-disc ml-5 marker:text-zinc-500">
+                            <li><strong class="text-white">PPL (Plano de Performance Local):</strong> Revisão profunda de metas e do planejamento estratégico do período.</li>
+                            <li><strong class="text-white">Reunião Tática:</strong> Encontro com especialistas (Tráfego, IG, SDR). <em class="text-zinc-500">Regra: Máx 3 reuniões de especialistas a cada 6 meses por loja.</em></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="relative pl-8 md:pl-12">
+                    <div class="absolute -left-[11px] top-2 h-5 w-5 rounded-full bg-orange-500 border-4 border-black"></div>
+                    <div class="bg-orange-500/10 p-6 md:p-8 rounded-xl border border-orange-500/30 shadow-sm">
+                        <span class="text-xs font-bold text-orange-400 uppercase tracking-wider mb-2 block">Contínuo / Longo Prazo</span>
+                        <h3 class="text-2xl font-bold text-orange-500 mb-3">4. Expansão (Upsell/Cross-sell)</h3>
+                        <p class="text-zinc-300 text-base leading-relaxed">Quando o cliente está ganhando dinheiro, engajado e com rotinas otimizadas, a confiança atinge o ápice. É o momento de identificar o timing perfeito para novas soluções (gestão de CRM, aumento de tráfego) e elevar o patamar de consultoria para parceiro de negócios estratégico.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <hr class="border-zinc-800/60 max-w-5xl mx-auto">
+
+        <!-- SEÇÃO 5: PROTOCOLOS & SCRIPTS -->
+        <section id="protocolos" class="py-12 md:py-16 px-6 max-w-6xl mx-auto mb-12">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold text-white mb-2">Protocolos & Scripts Rápidos</h2>
+                <p class="text-zinc-400 text-lg">Ferramentas de produtividade para o seu dia a dia. Copie rapidamente os templates para comunicação padronizada.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Scripts de Follow-up -->
+                <div class="space-y-6">
+                    <h3 class="text-xl font-bold text-white border-b border-zinc-800 pb-3 flex items-center gap-2"><span class="text-orange-500">📝</span> Pós Kick-off</h3>
+                    
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-sm">
+                        <div class="bg-zinc-950 px-4 py-3 border-b border-zinc-800 flex justify-between items-center">
+                            <span class="font-bold text-sm text-zinc-300">E-mail de Resumo Completo</span>
+                            <button onclick="copyScript('script-kickoff')" class="text-xs bg-zinc-800 border border-zinc-700 text-zinc-300 px-4 py-1.5 rounded hover:bg-zinc-700 hover:text-white transition-colors cursor-pointer font-medium">Copiar Texto</button>
+                        </div>
+                        <div class="p-5 text-sm text-zinc-400 whitespace-pre-wrap font-mono leading-relaxed overflow-x-auto" id="script-kickoff">Assunto: Resumo do nosso Kick-off, Próximos Passos e Acesso à Plataforma - [Nome da Loja]
+
+Olá, equipe da [Nome da Loja]! Tudo bem?
+
+Gostaria de agradecer a disponibilidade de todos na nossa reunião estratégica de hoje. Foi excelente mapear nosso cenário atual e alinhar nossa rota para alcançarmos a meta de [Inserir a Meta Principal].
+
+A nossa plataforma será a ponte para resolver os gargalos de vocês:
+- Piloto (Gestão): Acompanhem o progresso geral e a saúde dos 4 pilares.
+- Tripulantes: Acessem suas áreas exclusivas e usem o Gideão para criar scripts!
+
+Ações Imediatas (Quick Wins) acordadas:
+1. Operação Resgate: Aplicar o script nos leads parados.
+2. Desafio do Estoque: Campanha especial para o veículo [Modelo].
+3. Novo Padrão: Iniciar amanhã o tempo de resposta de [X].
+
+Nosso próximo encontro: [Data e Hora].
+Abraço!</div>
+                    </div>
+                </div>
+
+                <!-- Scripts de Recovery -->
+                <div class="space-y-6">
+                    <h3 class="text-xl font-bold text-white border-b border-zinc-800 pb-3 flex items-center gap-2"><span class="text-orange-500">🔄</span> Recovery (Sem Contato)</h3>
+                    
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-sm">
+                        <div class="bg-zinc-950 px-4 py-3 border-b border-zinc-800 flex justify-between items-center">
+                            <span class="font-bold text-sm text-zinc-300">WhatsApp Humanizado</span>
+                            <button onclick="copyScript('script-wpp')" class="text-xs bg-zinc-800 border border-zinc-700 text-zinc-300 px-4 py-1.5 rounded hover:bg-zinc-700 hover:text-white transition-colors cursor-pointer font-medium">Copiar Texto</button>
+                        </div>
+                        <div class="p-5 text-sm text-zinc-400 whitespace-pre-wrap font-mono leading-relaxed" id="script-wpp">Oi, [Nome]! Tudo bem?
+Estava revisando meus contatos aqui e lembrei do nosso papo sobre [Assunto]. Como as coisas estão por aí?
+
+Não queria deixar você sem retorno, mas também não quero encher sua caixa de mensagens. Consegue me dar um joinha se ainda quiser manter o contato? 👍</div>
+                    </div>
+
+                    <div class="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-sm">
+                        <div class="bg-zinc-950 px-4 py-3 border-b border-zinc-800 flex justify-between items-center">
+                            <span class="font-bold text-sm text-zinc-300">E-mail de Reengajamento (Desapego)</span>
+                            <button onclick="copyScript('script-email')" class="text-xs bg-zinc-800 border border-zinc-700 text-zinc-300 px-4 py-1.5 rounded hover:bg-zinc-700 hover:text-white transition-colors cursor-pointer font-medium">Copiar Texto</button>
+                        </div>
+                        <div class="p-5 text-sm text-zinc-400 whitespace-pre-wrap font-mono leading-relaxed" id="script-email">Assunto: Ainda faz sentido para você?
+
+Olá [Nome], notei que faz um tempo que não conversamos. Ainda estamos nos seus planos ou suas prioridades mudaram? 
+
+Se sim, responda SIM. Caso contrário, tudo bem também!</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Caixa de Atenção -->
+            <div class="mt-10 bg-zinc-900 border border-zinc-800 rounded-xl p-6 md:p-8 shadow-sm">
+                <h4 class="text-orange-500 font-bold mb-4 text-xl flex items-center gap-2"><span>⚠️</span> Regras Administrativas e Atendimento Cruzado</h4>
+                <ul class="list-disc ml-5 text-zinc-300 text-base space-y-3">
+                    <li><strong>Outros departamentos:</strong> Redirecionar o cliente cordialmente para o número oficial G30: <strong class="bg-black border border-zinc-700 px-2 py-0.5 rounded text-orange-400 ml-1">55 19 3167-1538</strong>. Em casos urgentes, enviar contato direto ao Gerente de CS para evitar ruído.</li>
+                    <li><strong>Desligamentos:</strong> Criar mensagem automática na Zenvia direcionando para a API oficial. Não mencionar o desligamento de forma direta com o cliente.</li>
+                    <li><strong>Check-In Mensal Obrigatório:</strong> Captar via Zenvia/Áudio os seguintes dados: Número de Vendas, Valor Investido em Tráfego, Ticket Médio, Qtd de Leads.</li>
+                </ul>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Notificação de Cópia -->
+    <div id="toast" class="toast shadow-lg shadow-orange-500/20">Texto copiado para a área de transferência!</div>
+
+    <!-- Scripts de Interatividade -->
+    <script>
+        // Dados estruturados para a ferramenta interativa do Funil
+        const funnelData = {
+            'topo': {
+                title: 'Topo (Geração)',
+                gargalo: 'Origem, volume e qualidade dos leads.',
+                pergunta: '"Qual canal traz mais volume hoje? Como está a divisão de verba e o tráfego pago?"',
+                bg: 'bg-zinc-900',
+                text: 'text-orange-500',
+                border: 'border-orange-500/50'
+            },
+            'meio-dist': {
+                title: 'Meio (Distribuição)',
+                gargalo: 'Tempo de resposta (SLA) e triagem qualificada.',
+                pergunta: '"Quando o lead cai, quem recebe primeiro? Quanto tempo levamos para dar o primeiro \'oi\'?"',
+                bg: 'bg-zinc-900',
+                text: 'text-orange-500',
+                border: 'border-orange-500/50'
+            },
+            'meio-cad': {
+                title: 'Meio (Cadência)',
+                gargalo: 'O famoso "Limbo" de leads e falta de follow-up.',
+                pergunta: '"Se o cliente visualiza e some, qual é a regra? Quantas tentativas vocês fazem antes de desistir?"',
+                bg: 'bg-zinc-900',
+                text: 'text-orange-500',
+                border: 'border-orange-500/50'
+            },
+            'fundo': {
+                title: 'Fundo (Conversão)',
+                gargalo: 'Contorno de objeções financeiras e taxa de aprovação.',
+                pergunta: '"Das vendas mensais, quantas dependem de financiamento? Qual a maior objeção na hora do fechamento?"',
+                bg: 'bg-zinc-900',
+                text: 'text-orange-500',
+                border: 'border-orange-500/50'
+            },
+            'estoque': {
+                title: 'Base (Estoque / Giro)',
+                gargalo: 'Custo alto do capital imobilizado no pátio.',
+                pergunta: '"Qual o giro médio do estoque? Quais carros estão parados há mais de 90 dias comendo lucro?"',
+                bg: 'bg-zinc-900',
+                text: 'text-orange-500',
+                border: 'border-orange-500/50'
+            }
+        };
+
+        // Função de Acordeão para o SPICED
+        function toggleSpiced(id) {
+            const content = document.getElementById('content-' + id);
+            const icon = document.getElementById('icon-' + id);
+            if (content.classList.contains('hide')) {
+                content.classList.remove('hide');
+                icon.textContent = '➖';
+            } else {
+                content.classList.add('hide');
+                icon.textContent = '➕';
+            }
+        }
+
+        // Função que atualiza o painel interativo do funil
+        function updateFunnel(stepId) {
+            const data = funnelData[stepId];
+            const container = document.getElementById('funnel-detail');
+            
+            container.className = `p-6 rounded-lg border min-h-[160px] flex flex-col justify-center transition-colors duration-300 shadow-inner ${data.bg} ${data.border}`;
+            
+            container.innerHTML = `
+                <h4 class="${data.text} font-bold text-xl mb-3 flex items-center gap-2"><span>🔍</span> Análise: ${data.title}</h4>
+                <div class="mb-4">
+                    <strong class="text-white text-sm uppercase tracking-wider block mb-1">Gargalo Principal:</strong>
+                    <p class="text-zinc-400 text-base">${data.gargalo}</p>
+                </div>
+                <div class="pt-3 border-t border-zinc-800">
+                    <strong class="text-white text-sm uppercase tracking-wider block mb-1">Pergunta Direcional p/ Equipe:</strong>
+                    <p class="text-zinc-300 font-medium italic text-base mt-1">${data.pergunta}</p>
+                </div>
+            `;
+        }
+
+        // Sistema de Cópia de Scripts
+        function copyScript(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                console.error('Falha ao copiar', err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Notificação flutuante de cópia
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Inicialização do Gráfico Chart.js
+        function initChart() {
+            // Define a cor de texto global do Chart.js para combinar com o Dark Mode
+            Chart.defaults.color = '#a1a1aa';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            
+            const ctx = document.getElementById('pilaresChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Marketing', 'Comercial', 'Operacional', 'Adm/Fin'],
+                    datasets: [{
+                        data: [25, 25, 25, 25],
+                        backgroundColor: [
+                            '#f97316', // orange-500
+                            '#fb923c', // orange-400
+                            '#ea580c', // orange-600
+                            '#fdba74'  // orange-300
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 14 },
+                                padding: 25,
+                                usePointStyle: true,
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const labelsMap = {
+                                        'Marketing': 'Dor: Pouco fluxo de leads',
+                                        'Comercial': 'Dor: Gente na loja, mas não vende',
+                                        'Operacional': 'Dor: Perda de estoque/entrega errada',
+                                        'Adm/Fin': 'Dor: Vende, mas não vê o lucro'
+                                    };
+                                    return ' ' + labelsMap[context.label];
+                                }
+                            },
+                            padding: 16,
+                            titleFont: { size: 14, weight: 'bold' },
+                            bodyFont: { size: 14 },
+                            backgroundColor: 'rgba(24, 24, 27, 0.95)', // zinc-900 com opacidade
+                            borderColor: '#3f3f46', // zinc-700
+                            borderWidth: 1
+                        }
+                    }
+                }
+            });
+        }
+
+        // Inicia o dashboard apenas quando todo o DOM carregar
+        window.addEventListener('DOMContentLoaded', () => {
+            initChart();
+        });
+    </script>
+</body>
+</html>

@@ -50,12 +50,37 @@
         .toast.show {
             opacity: 1;
         }
+
+        /* Regras específicas para exportação/impressão em PDF */
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                background-color: #000000 !important;
+            }
+            .print\:hidden {
+                display: none !important;
+            }
+            /* Evita que blocos importantes sejam cortados na metade da página */
+            section, .bg-zinc-900, .chart-container {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+            /* Remove restrições de altura e rolagem para garantir que tudo seja impresso */
+            body, main {
+                height: auto !important;
+                overflow: visible !important;
+            }
+            header {
+                position: static !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-black text-zinc-300 min-h-screen flex flex-col">
 
     <!-- Cabeçalho Fixo (Header) -->
-    <header class="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800 px-6 py-4 flex justify-between items-center shadow-lg shadow-black/50">
+    <header class="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800 px-6 py-4 flex justify-between items-center shadow-lg shadow-black/50 print:hidden">
         <div class="flex items-center gap-4">
             <img src="https://raw.githubusercontent.com/G30IA/g30-summit-dashboard/44186b90d876cbf1a86191c78bf3ff02c34299cd/G30logonova" alt="Logo G30" class="h-10 w-auto object-contain bg-white rounded p-1" onerror="this.outerHTML='<span class=\'text-2xl\'>🚀</span>'">
             <div>
@@ -63,10 +88,25 @@
                 <p class="text-xs text-zinc-500 uppercase tracking-wider">Operação CS</p>
             </div>
         </div>
-        <div class="hidden sm:flex items-center gap-2 text-sm text-zinc-400 bg-zinc-900 border border-zinc-800 px-4 py-2 rounded-full">
-            <span>📞</span> Suporte G30: <strong class="text-white">55 19 3167-1538</strong>
+        <div class="hidden sm:flex items-center gap-3">
+            <div class="text-sm text-zinc-400 bg-zinc-900 border border-zinc-800 px-4 py-2 rounded-full">
+                <span>📞</span> Suporte G30: <strong class="text-white">55 19 3167-1538</strong>
+            </div>
+            <!-- Botão de Exportar PDF -->
+            <button onclick="exportarPDF()" class="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold px-4 py-2 rounded-full transition-colors shadow-lg shadow-orange-500/20 text-sm">
+                <span>🖨️</span> Exportar PDF
+            </button>
         </div>
     </header>
+
+    <!-- Header alternativo visível apenas na impressão/PDF -->
+    <div class="hidden print:flex items-center gap-4 p-6 border-b border-zinc-800 mb-8">
+        <img src="https://raw.githubusercontent.com/G30IA/g30-summit-dashboard/44186b90d876cbf1a86191c78bf3ff02c34299cd/G30logonova" alt="Logo G30" class="h-12 w-auto object-contain bg-white rounded p-1">
+        <div>
+            <h1 class="text-2xl font-bold text-white">Playbook G30 - Operação CS</h1>
+            <p class="text-sm text-zinc-500">Documento Oficial de Estratégia e Metodologia</p>
+        </div>
+    </div>
 
     <!-- Conteúdo Principal em formato Landing Page (Scroll) -->
     <main class="w-full flex-1">
@@ -132,7 +172,7 @@
                         <h4 class="text-lg font-bold text-white"><span class="text-orange-500 text-2xl mr-2">S</span> Situation</h4>
                         <span id="icon-s" class="text-zinc-500">➕</span>
                     </div>
-                    <div id="content-s" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed">
+                    <div id="content-s" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed print:block print:mt-4 print:pt-4 print:border-t">
                         Dados técnicos preenchidos: Tamanho da empresa, ferramentas que usam, stack tecnológico. Define a complexidade da conta (Tier).
                     </div>
                 </div>
@@ -142,7 +182,7 @@
                         <h4 class="text-lg font-bold text-white"><span class="text-orange-500 text-2xl mr-2">P</span> Pain</h4>
                         <span id="icon-p" class="text-zinc-500">➕</span>
                     </div>
-                    <div id="content-p" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed">
+                    <div id="content-p" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed print:block print:mt-4 print:pt-4 print:border-t">
                         Qual dor específica fez eles assinarem o contrato hoje? Evita que o CS pergunte tudo de novo e irrita o cliente. Define a especialidade de CS necessária.
                     </div>
                 </div>
@@ -152,7 +192,7 @@
                         <h4 class="text-lg font-bold text-white"><span class="text-orange-500 text-2xl mr-2">I</span> Impact</h4>
                         <span id="icon-i" class="text-zinc-500">➕</span>
                     </div>
-                    <div id="content-i" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed">
+                    <div id="content-i" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed print:block print:mt-4 print:pt-4 print:border-t">
                         O que foi prometido? (Ex: "O vendedor prometeu que em 3 meses reduzem custo em 10%"). O CS precisa saber para não ser cobrado injustamente.
                     </div>
                 </div>
@@ -162,7 +202,7 @@
                         <h4 class="text-lg font-bold text-white"><span class="text-orange-500 text-2xl mr-2">CE</span> Critical Event</h4>
                         <span id="icon-c" class="text-zinc-500">➕</span>
                     </div>
-                    <div id="content-c" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed">
+                    <div id="content-c" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed print:block print:mt-4 print:pt-4 print:border-t">
                         Evento Crítico ou Prazo importante estipulado para a loja atingir um objetivo específico.
                     </div>
                 </div>
@@ -172,7 +212,7 @@
                         <h4 class="text-lg font-bold text-white"><span class="text-orange-500 text-2xl mr-2">D</span> Decision</h4>
                         <span id="icon-d" class="text-zinc-500">➕</span>
                     </div>
-                    <div id="content-d" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed">
+                    <div id="content-d" class="hide mt-4 text-zinc-400 pt-4 border-t border-zinc-800 leading-relaxed print:block print:mt-4 print:pt-4 print:border-t">
                         Quem é o "Campeão" (quem comprou) e quem será o "Usuário" (quem o CS vai treinar). Validar se os contatos dessas pessoas estão no card.
                     </div>
                 </div>
@@ -303,7 +343,7 @@
             <div class="relative border-l-2 border-orange-500 ml-4 md:ml-10 space-y-12 pb-8">
                 
                 <div class="relative pl-8 md:pl-12">
-                    <div class="absolute -left-[11px] top-2 h-5 w-5 rounded-full bg-orange-500 border-4 border-black"></div>
+                    <div class="absolute -left-[11px] top-2 h-5 w-5 rounded-full bg-orange-500 border-4 border-black print:border-white"></div>
                     <div class="bg-zinc-900 p-6 md:p-8 rounded-xl border border-zinc-800 shadow-sm">
                         <span class="text-xs font-bold text-orange-500 uppercase tracking-wider mb-2 block">Dias 1 a 15</span>
                         <h3 class="text-2xl font-bold text-white mb-3">1. Fase de Tração Inicial</h3>
@@ -318,7 +358,7 @@
                 </div>
 
                 <div class="relative pl-8 md:pl-12">
-                    <div class="absolute -left-[11px] top-2 h-5 w-5 rounded-full bg-zinc-600 border-4 border-black"></div>
+                    <div class="absolute -left-[11px] top-2 h-5 w-5 rounded-full bg-zinc-600 border-4 border-black print:border-white"></div>
                     <div class="bg-zinc-900 p-6 md:p-8 rounded-xl border border-zinc-800 shadow-sm">
                         <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2 block">Recorrência: A Cada 30 Dias</span>
                         <h3 class="text-2xl font-bold text-white mb-3">2. O Plano Mensal (Coração da Retenção)</h3>
@@ -337,7 +377,7 @@
                 </div>
 
                 <div class="relative pl-8 md:pl-12">
-                    <div class="absolute -left-[11px] top-2 h-5 w-5 rounded-full bg-zinc-600 border-4 border-black"></div>
+                    <div class="absolute -left-[11px] top-2 h-5 w-5 rounded-full bg-zinc-600 border-4 border-black print:border-white"></div>
                     <div class="bg-zinc-900 p-6 md:p-8 rounded-xl border border-zinc-800 shadow-sm">
                         <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2 block">Recorrência: A Cada 90 Dias</span>
                         <h3 class="text-2xl font-bold text-white mb-3">3. A Cadência Trimestral</h3>
@@ -350,7 +390,7 @@
                 </div>
 
                 <div class="relative pl-8 md:pl-12">
-                    <div class="absolute -left-[11px] top-2 h-5 w-5 rounded-full bg-orange-500 border-4 border-black"></div>
+                    <div class="absolute -left-[11px] top-2 h-5 w-5 rounded-full bg-orange-500 border-4 border-black print:border-white"></div>
                     <div class="bg-orange-500/10 p-6 md:p-8 rounded-xl border border-orange-500/30 shadow-sm">
                         <span class="text-xs font-bold text-orange-400 uppercase tracking-wider mb-2 block">Contínuo / Longo Prazo</span>
                         <h3 class="text-2xl font-bold text-orange-500 mb-3">4. Expansão (Upsell/Cross-sell)</h3>
@@ -379,7 +419,7 @@
                     <div class="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-sm">
                         <div class="bg-zinc-950 px-4 py-3 border-b border-zinc-800 flex justify-between items-center">
                             <span class="font-bold text-sm text-zinc-300">E-mail de Resumo Completo</span>
-                            <button onclick="copyScript('script-kickoff')" class="text-xs bg-zinc-800 border border-zinc-700 text-zinc-300 px-4 py-1.5 rounded hover:bg-zinc-700 hover:text-white transition-colors cursor-pointer font-medium">Copiar Texto</button>
+                            <button onclick="copyScript('script-kickoff')" class="print:hidden text-xs bg-zinc-800 border border-zinc-700 text-zinc-300 px-4 py-1.5 rounded hover:bg-zinc-700 hover:text-white transition-colors cursor-pointer font-medium">Copiar Texto</button>
                         </div>
                         <div class="p-5 text-sm text-zinc-400 whitespace-pre-wrap font-mono leading-relaxed overflow-x-auto" id="script-kickoff">Assunto: Resumo do nosso Kick-off, Próximos Passos e Acesso à Plataforma - [Nome da Loja]
 
@@ -408,7 +448,7 @@ Abraço!</div>
                     <div class="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-sm">
                         <div class="bg-zinc-950 px-4 py-3 border-b border-zinc-800 flex justify-between items-center">
                             <span class="font-bold text-sm text-zinc-300">WhatsApp Humanizado</span>
-                            <button onclick="copyScript('script-wpp')" class="text-xs bg-zinc-800 border border-zinc-700 text-zinc-300 px-4 py-1.5 rounded hover:bg-zinc-700 hover:text-white transition-colors cursor-pointer font-medium">Copiar Texto</button>
+                            <button onclick="copyScript('script-wpp')" class="print:hidden text-xs bg-zinc-800 border border-zinc-700 text-zinc-300 px-4 py-1.5 rounded hover:bg-zinc-700 hover:text-white transition-colors cursor-pointer font-medium">Copiar Texto</button>
                         </div>
                         <div class="p-5 text-sm text-zinc-400 whitespace-pre-wrap font-mono leading-relaxed" id="script-wpp">Oi, [Nome]! Tudo bem?
 Estava revisando meus contatos aqui e lembrei do nosso papo sobre [Assunto]. Como as coisas estão por aí?
@@ -419,7 +459,7 @@ Não queria deixar você sem retorno, mas também não quero encher sua caixa de
                     <div class="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-sm">
                         <div class="bg-zinc-950 px-4 py-3 border-b border-zinc-800 flex justify-between items-center">
                             <span class="font-bold text-sm text-zinc-300">E-mail de Reengajamento (Desapego)</span>
-                            <button onclick="copyScript('script-email')" class="text-xs bg-zinc-800 border border-zinc-700 text-zinc-300 px-4 py-1.5 rounded hover:bg-zinc-700 hover:text-white transition-colors cursor-pointer font-medium">Copiar Texto</button>
+                            <button onclick="copyScript('script-email')" class="print:hidden text-xs bg-zinc-800 border border-zinc-700 text-zinc-300 px-4 py-1.5 rounded hover:bg-zinc-700 hover:text-white transition-colors cursor-pointer font-medium">Copiar Texto</button>
                         </div>
                         <div class="p-5 text-sm text-zinc-400 whitespace-pre-wrap font-mono leading-relaxed" id="script-email">Assunto: Ainda faz sentido para você?
 
@@ -444,10 +484,26 @@ Se sim, responda SIM. Caso contrário, tudo bem também!</div>
     </main>
 
     <!-- Notificação de Cópia -->
-    <div id="toast" class="toast shadow-lg shadow-orange-500/20">Texto copiado para a área de transferência!</div>
+    <div id="toast" class="toast shadow-lg shadow-orange-500/20 print:hidden">Texto copiado para a área de transferência!</div>
 
     <!-- Scripts de Interatividade -->
     <script>
+        // Função para Exportar PDF via Janela de Impressão Nativa
+        function exportarPDF() {
+            // Expande todas as opções do SPICED automaticamente antes de imprimir para garantir que o conteúdo seja visível no PDF
+            ['s', 'p', 'i', 'c', 'd'].forEach(id => {
+                const content = document.getElementById('content-' + id);
+                const icon = document.getElementById('icon-' + id);
+                if (content && content.classList.contains('hide')) {
+                    content.classList.remove('hide');
+                    icon.textContent = '➖';
+                }
+            });
+
+            // Chama a caixa de diálogo de impressão do navegador (Salvar como PDF)
+            window.print();
+        }
+
         // Dados estruturados para a ferramenta interativa do Funil
         const funnelData = {
             'topo': {
